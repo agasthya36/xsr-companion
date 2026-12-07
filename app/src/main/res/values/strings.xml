@@ -28,6 +28,13 @@
     <string name="action_view_logs">Live logs</string>
     <string name="action_copy">Copy</string>
     <string name="action_clear">Clear</string>
+    <string name="parked_title">Parked bike</string>
+    <string name="parked_navigate">Navigate</string>
+    <string name="parked_just_now">Parked · just now</string>
+    <string name="parked_mins_ago">Parked · %1$d min ago</string>
+    <string name="parked_hours_ago">Parked · %1$d hr ago</string>
+    <string name="parked_days_ago">Parked · %1$d days ago</string>
+    <string name="parked_no_maps">No map app installed to navigate with</string>
     <string name="merge_rides_n">Merge (%1$d)</string>
     <string name="merge_need_two">Select at least two rides to merge</string>
     <string name="merging_rides">Merging rides…</string>

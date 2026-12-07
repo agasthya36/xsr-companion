@@ -1,10 +1,14 @@
 package com.xsr.companion.ui;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.widget.Toast;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -46,6 +50,8 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
     private LinearProgressIndicator progressFuel, progressService, progressRpm;
     private MaterialCardView cardPermissions;
     private MaterialButton btnConnect, btnGrant;
+    private MaterialCardView cardParked;
+    private TextView tvParkedInfo;
 
     private SettingsManager settings;
     private MaintenanceManager maintenance;
@@ -102,6 +108,9 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
         cardPermissions = view.findViewById(R.id.cardPermissions);
         btnGrant = view.findViewById(R.id.btnGrant);
         btnConnect = view.findViewById(R.id.btnConnect);
+        cardParked = view.findViewById(R.id.cardParked);
+        tvParkedInfo = view.findViewById(R.id.tvParkedInfo);
+        view.findViewById(R.id.btnParkedNavigate).setOnClickListener(v -> navigateToParked());
 
         btnConnect.setOnClickListener(v -> {
             if (XsrBleService.sIsConnected || XsrBleService.sSessionActive) {
@@ -165,10 +174,57 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
         updateUi();
     }
 
+    /** Shows the last parked position with one-tap navigation, if known. */
+    private void refreshParkedCard() {
+        if (cardParked == null || tvParkedInfo == null || !isAdded()) return;
+        SharedPreferences prefs = requireContext().getSharedPreferences(
+                XsrBleService.PREFS_NAME, Context.MODE_PRIVATE);
+        float lat = prefs.getFloat(XsrBleService.PREF_PARKED_LAT, 0f);
+        float lon = prefs.getFloat(XsrBleService.PREF_PARKED_LON, 0f);
+        long when = prefs.getLong(XsrBleService.PREF_PARKED_TIME, 0L);
+        if ((lat == 0f && lon == 0f) || when <= 0L) {
+            cardParked.setVisibility(View.GONE);
+            return;
+        }
+        long mins = Math.max(0L,
+                (System.currentTimeMillis() - when) / 60_000L);
+        String text;
+        if (mins < 1) text = getString(R.string.parked_just_now);
+        else if (mins < 60) text = getString(R.string.parked_mins_ago, (int) mins);
+        else if (mins < 24 * 60) text = getString(R.string.parked_hours_ago, (int) (mins / 60));
+        else text = getString(R.string.parked_days_ago, (int) (mins / (24 * 60)));
+        tvParkedInfo.setText(text);
+        cardParked.setVisibility(View.VISIBLE);
+    }
+
+    private void navigateToParked() {
+        if (!isAdded()) return;
+        SharedPreferences prefs = requireContext().getSharedPreferences(
+                XsrBleService.PREFS_NAME, Context.MODE_PRIVATE);
+        float lat = prefs.getFloat(XsrBleService.PREF_PARKED_LAT, 0f);
+        float lon = prefs.getFloat(XsrBleService.PREF_PARKED_LON, 0f);
+        if (lat == 0f && lon == 0f) return;
+        try {
+            Intent nav = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("google.navigation:q=" + lat + "," + lon + "&mode=w"));
+            nav.setPackage("com.google.android.apps.maps");
+            startActivity(nav);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("geo:0,0?q=" + lat + "," + lon)));
+            } catch (Exception e2) {
+                Toast.makeText(requireContext(),
+                        R.string.parked_no_maps, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
     private void updateUi() {
         if (!isAdded() || getView() == null) return;
 
         refreshBikeHero();
+        refreshParkedCard();
 
         cardPermissions.setVisibility(host != null && host.hasCorePermissions()
                 ? View.GONE : View.VISIBLE);

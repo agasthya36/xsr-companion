@@ -172,12 +172,14 @@
                 }
             }
 
+            // White halo + blue core: stays legible over both the dark
+            // basemap and the dark road fills the route usually follows.
             map.addLayer({
                 id: 'xsr-route-casing',
                 type: 'line',
                 source: 'xsr-route',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
-                paint: { 'line-color': '#4D8DFF', 'line-width': 10, 'line-opacity': 0.18 }
+                paint: { 'line-color': '#FFFFFF', 'line-width': 11, 'line-opacity': 0.9 }
             }, firstSymbol);
 
             map.addLayer({
@@ -185,7 +187,7 @@
                 type: 'line',
                 source: 'xsr-route',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
-                paint: { 'line-color': '#4D8DFF', 'line-width': 5, 'line-opacity': 0.95 }
+                paint: { 'line-color': '#4D8DFF', 'line-width': 6, 'line-opacity': 1.0 }
             }, firstSymbol);
 
             markers.push(pin(latlngs[0], 'start', 'S', startLabel));
