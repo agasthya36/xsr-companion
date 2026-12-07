@@ -1,9 +1,9 @@
-# Yamaha XSR 155 Companion
+# RideSync
 
-A privacy-first Android companion for the **Yamaha XSR 155** and other Yamaha
-motorcycles that use the `SCCU1_ICE` / Y-Connect CCU. It connects over Bluetooth
-LE, reads live data from the bike, records rides, tracks fuel and service
-intervals, and explains diagnostic codes.
+A privacy-first Android companion for **Yamaha Y-Connect motorcycles**. It
+connects over Bluetooth LE, reads live data from the bike, records rides,
+tracks fuel and service intervals, and explains diagnostic codes. On first run
+the app asks which bike you ride and lets you add your own bike photo.
 
 Everything stays on the phone by default. There is no required account, no
 analytics, and no telemetry upload. An optional cloud backup can be enabled to

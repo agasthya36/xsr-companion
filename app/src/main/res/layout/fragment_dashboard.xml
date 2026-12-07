@@ -35,7 +35,7 @@
                     android:layout_height="match_parent"
                     android:contentDescription="@string/hero_photo"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/xsr_hero" />
+                    android:src="@drawable/img_bike_silhouette" />
 
                 <View
                     android:layout_width="match_parent"
@@ -58,30 +58,31 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvHeroEyebrow"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:letterSpacing="0.2"
-                            android:text="YAMAHA"
+                            android:text="@string/hero_eyebrow"
                             android:textColor="#BFD3FF"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvHeroBike"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="XSR 155"
+                            android:text="My Bike"
                             android:textColor="@color/text_primary"
                             android:textSize="28sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
                     <ImageView
-                        android:layout_width="64dp"
-                        android:layout_height="wrap_content"
-                        android:adjustViewBounds="true"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:alpha="0.92"
                         android:contentDescription="@string/app_name"
-                        android:src="@drawable/xsr_wordmark" />
+                        android:src="@drawable/logo_mark" />
                 </LinearLayout>
 
                 <LinearLayout

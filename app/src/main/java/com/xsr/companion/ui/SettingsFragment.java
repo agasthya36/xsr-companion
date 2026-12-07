@@ -25,6 +25,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.xsr.companion.R;
+import com.xsr.companion.bike.BikeProfile;
 import com.xsr.companion.data.RideDatabaseHelper;
 import com.xsr.companion.maintenance.FuelManager;
 import com.xsr.companion.service.XsrBleService;
@@ -50,7 +51,7 @@ public class SettingsFragment extends BaseFragment {
     private SharedPreferences servicePrefs;
 
     private MaterialSwitch swAutoConnect, swBackgroundConnect, swRecordRoute, swOverspeed, swCoolant, swLowFuel, swService, swCold;
-    private TextView tvPasskey, tvBackgroundLocation;
+    private TextView tvPasskey, tvBackgroundLocation, tvBikeName;
     private MaterialButtonToggleGroup gpsModeGroup;
     private MaterialButton btnToggleConnection, btnTankCapacity, btnReserve,
             btnOverspeedLimit, btnCoolantLimit;
@@ -91,6 +92,7 @@ public class SettingsFragment extends BaseFragment {
         swCold = view.findViewById(R.id.swCold);
 
         tvPasskey = view.findViewById(R.id.tvPasskey);
+        tvBikeName = view.findViewById(R.id.tvBikeName);
         tvBackgroundLocation = view.findViewById(R.id.tvBackgroundLocation);
         gpsModeGroup = view.findViewById(R.id.gpsModeGroup);
         btnToggleConnection = view.findViewById(R.id.btnToggleConnection);
@@ -171,6 +173,11 @@ public class SettingsFragment extends BaseFragment {
         });
 
         view.findViewById(R.id.btnEditPasskey).setOnClickListener(v -> editPasskey());
+        view.findViewById(R.id.btnChangeBike).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), SetupActivity.class);
+            intent.putExtra(SetupActivity.EXTRA_EDIT, true);
+            startActivity(intent);
+        });
     }
 
     private void bindRiding(View view) {
@@ -480,6 +487,13 @@ public class SettingsFragment extends BaseFragment {
         tvPasskey.setText(passkey == null || passkey.trim().isEmpty()
                 ? "Not set — learned automatically on first pairing"
                 : "••••••••");
+
+        if (tvBikeName != null && settings != null) {
+            String custom = settings.getBikeName();
+            tvBikeName.setText(custom.isEmpty()
+                    ? BikeProfile.findByIdOrFallback(settings.getBikeId()).name
+                    : custom);
+        }
     }
 
     private void editPasskey() {
@@ -521,7 +535,7 @@ public class SettingsFragment extends BaseFragment {
                     Toast.makeText(requireContext(), "Export failed", Toast.LENGTH_SHORT).show();
                 } else {
                     ExportUtils.shareFile(requireContext(), zip, "application/zip",
-                            "XSR Companion export");
+                            "RideSync export");
                 }
             });
         });

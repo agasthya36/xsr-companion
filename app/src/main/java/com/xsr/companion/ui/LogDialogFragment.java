@@ -82,7 +82,7 @@ public class LogDialogFragment extends DialogFragment {
             try {
                 File file = logs.exportToFile(requireContext());
                 ExportUtils.shareFile(requireContext(), file, "text/plain",
-                        "XSR Companion logs");
+                        "RideSync logs");
             } catch (Exception e) {
                 Toast.makeText(requireContext(), "Export failed: " + e.getMessage(),
                         Toast.LENGTH_LONG).show();

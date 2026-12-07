@@ -26,6 +26,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.xsr.companion.R;
 import com.xsr.companion.data.RideDatabaseHelper;
 import com.xsr.companion.service.XsrBleService;
+import com.xsr.companion.settings.SettingsManager;
 import com.xsr.companion.sync.AuthManager;
 import com.xsr.companion.sync.SyncScheduler;
 
@@ -81,6 +82,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // First run (or post-update bike pick): route through setup. Existing
+        // installs land here once with all other prefs intact.
+        if (!SettingsManager.get(this).isFirstRunDone()) {
+            startActivity(new Intent(this, SetupActivity.class));
+            finish();
+            return;
+        }
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
 

@@ -233,7 +233,7 @@ public class DiagnosticsFragment extends BaseFragment {
                     Toast.makeText(requireContext(), "Export failed", Toast.LENGTH_SHORT).show();
                 } else {
                     ExportUtils.shareFile(requireContext(), zip, "application/zip",
-                            "XSR Companion export");
+                            "RideSync export");
                 }
             });
         });

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">XSR Companion</string>
+    <string name="app_name">RideSync</string>
 
     <string name="tab_dashboard">Dashboard</string>
     <string name="tab_rides">Rides</string>
@@ -17,7 +17,8 @@
     <string name="action_save">Save</string>
     <string name="action_connect">Connect</string>
     <string name="action_disconnect">Disconnect</string>
-    <string name="hero_photo">Yamaha XSR 155</string>
+    <string name="hero_photo">Your motorcycle</string>
+    <string name="hero_eyebrow">MY BIKE</string>
     <string name="action_retry">Retry</string>
     <string name="action_delete">Delete</string>
     <string name="action_share">Share</string>
@@ -51,10 +52,30 @@
 
     <string name="dashboard_footer">OFFLINE BY DESIGN · YOUR DATA STAYS ON THIS PHONE</string>
     <string name="rides_subtitle">Every ride is recorded and stored on this phone. Long-press rides to merge split trips into one.</string>
-    <string name="maintenance_subtitle">Keep the XSR in shape with odometer-based intervals.</string>
+    <string name="maintenance_subtitle">Keep your bike in shape with odometer-based intervals.</string>
     <string name="diagnostics_subtitle">What the ECU is reporting, explained in plain language.</string>
     <string name="settings_subtitle">Tune the app to your bike and how you ride.</string>
-    <string name="about_tagline">Built for the Yamaha XSR 155</string>
+    <string name="about_tagline">Independent companion for Yamaha Y-Connect bikes</string>
+    <string name="settings_bike">My bike</string>
+    <string name="settings_change">Change</string>
+
+    <string name="setup_title">Welcome to RideSync</string>
+    <string name="setup_subtitle">Let\'s set up your bike. Everything stays on this phone.</string>
+    <string name="setup_bike_label">WHICH BIKE ARE YOU RIDING?</string>
+    <string name="setup_bike_hint">Start typing — known Y-Connect models appear as suggestions, but any bike works. Support depends on the bike speaking the Y-Connect protocol, not on this list.</string>
+    <string name="setup_bike_field_hint">e.g. Yamaha MT-15</string>
+    <string name="setup_bike_required">Please enter your bike to continue.</string>
+    <string name="setup_verified">Verified connection</string>
+    <string name="setup_best_effort">Best-effort: same Y-Connect protocol</string>
+    <string name="setup_tank_label">FUEL TANK SIZE</string>
+    <string name="setup_tank_hint">Used for range and mileage math. Confirm what\'s stamped in your owner\'s manual.</string>
+    <string name="setup_tank_unit">litres</string>
+    <string name="setup_photo_label">BIKE PHOTO (OPTIONAL)</string>
+    <string name="setup_photo_hint">Shown on your dashboard. Stored only on this phone — skip it and a generic silhouette is used instead.</string>
+    <string name="setup_photo_pick">Choose photo</string>
+    <string name="setup_photo_remove">Remove</string>
+    <string name="setup_photo_failed">Could not use that photo. Try another one.</string>
+    <string name="setup_continue">Start riding</string>
 
     <string name="privacy_note">Offline by design. No accounts, no analytics, no telemetry uploads. Network access is used only for map tiles when you open a ride route.</string>
 </resources>

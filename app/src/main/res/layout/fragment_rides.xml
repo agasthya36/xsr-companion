@@ -203,12 +203,11 @@
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="148dp"
-            android:layout_height="wrap_content"
-            android:adjustViewBounds="true"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
             android:alpha="0.55"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/xsr_wordmark" />
+            android:src="@drawable/logo_mark" />
 
         <TextView
             android:layout_width="match_parent"

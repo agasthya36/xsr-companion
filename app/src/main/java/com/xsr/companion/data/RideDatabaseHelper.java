@@ -1409,7 +1409,7 @@ public class RideDatabaseHelper extends SQLiteOpenHelper {
             try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
                     new FileOutputStream(gpxFile), StandardCharsets.UTF_8))) {
                 writer.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-                writer.write("<gpx version=\"1.1\" creator=\"Yamaha XSR Companion\" "
+                writer.write("<gpx version=\"1.1\" creator=\"RideSync\" "
                         + "xmlns=\"http://www.topografix.com/GPX/1/1\" "
                         + "xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v1\">\n");
                 writer.write("  <metadata>\n");

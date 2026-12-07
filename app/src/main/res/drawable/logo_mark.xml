@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RideSync mark: an original abstract gauge dial with a needle. No Yamaha
+    or Bluetooth-trademark artwork is used anywhere in this app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dial sweep -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M22,70 A36,36 0 0 1 86,70"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="8" />
+
+    <!-- Ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M22,70 L33,70 M54,26 L54,37 M86,70 L75,70"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="8" />
+
+    <!-- Needle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,70 L74,42"
+        android:strokeColor="#FF22D3EE"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+
+    <!-- Hub -->
+    <path
+        android:fillColor="#FF22D3EE"
+        android:pathData="M47,70 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+</vector>

@@ -53,11 +53,10 @@
                 android:paddingVertical="16dp">
 
                 <ImageView
-                    android:layout_width="76dp"
-                    android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
                     android:contentDescription="@string/app_name"
-                    android:src="@drawable/xsr_wordmark" />
+                    android:src="@drawable/logo_mark" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -233,6 +232,44 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="@string/action_connect" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_bike"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/tvBikeName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="My Bike"
+                            android:textAppearance="@style/TextAppearance.Xsr.Caption" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChangeBike"
+                        style="@style/Widget.Xsr.Button.Outlined"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="38dp"
+                        android:text="@string/settings_change"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

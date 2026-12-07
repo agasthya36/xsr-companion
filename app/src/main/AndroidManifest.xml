@@ -43,6 +43,11 @@
             android:theme="@style/Theme.XsrCompanion" />
 
         <activity
+            android:name=".ui.SetupActivity"
+            android:exported="false"
+            android:theme="@style/Theme.XsrCompanion" />
+
+        <activity
             android:name=".ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"

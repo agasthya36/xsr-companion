@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generic naked-bike silhouette shown when the rider has not picked a
+    personal photo. Deliberately stylised line art drawn for this app: it
+    depicts no specific manufacturer's model. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="128dp"
+    android:viewportWidth="192"
+    android:viewportHeight="128">
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,96 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0"
+        android:strokeAlpha="0.9"
+        android:strokeColor="#FF93A5C8"
+        android:strokeWidth="6" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M124,96 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0"
+        android:strokeAlpha="0.9"
+        android:strokeColor="#FF93A5C8"
+        android:strokeWidth="6" />
+
+    <!-- Frame, fork, swingarm, bars, tail, exhaust -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48,96 L80,62 L118,62 L144,96 M96,96 L48,96 M80,62 L72,42 M72,42 L88,42 M88,42 L98,56 M80,62 L62,50 L46,52 M100,102 L138,106 M84,96 L84,72 L110,72 L110,96"
+        android:strokeAlpha="0.9"
+        android:strokeColor="#FF93A5C8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6" />
+</vector>

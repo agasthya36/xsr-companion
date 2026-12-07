@@ -535,7 +535,7 @@ public class XsrBleService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         return new Notification.Builder(this, CHANNEL_SERVICE)
-                .setContentTitle("XSR Companion")
+                .setContentTitle("RideSync")
                 .setContentText(status)
                 .setSmallIcon(R.drawable.ic_stat_moto)
                 .setContentIntent(openIntent)

@@ -2,11 +2,13 @@ package com.xsr.companion.ui;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +19,8 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.xsr.companion.R;
+import com.xsr.companion.bike.BikePhoto;
+import com.xsr.companion.bike.BikeProfile;
 import com.xsr.companion.maintenance.MaintenanceManager;
 import com.xsr.companion.protocol.BikeTelemetry;
 import com.xsr.companion.service.XsrBleService;
@@ -33,6 +37,11 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
     private TextView tvRideDistance, tvRideDuration, tvRideMileage, tvRideFuel;
     private TextView tvFuelLitres, tvFuelPercent, tvRange, tvTankCap;
     private TextView tvNextService, tvNextServiceRemaining, tvDueCount, tvRideHint;
+    private ImageView imgHero;
+    private TextView tvHeroBike;
+    private String lastHeroBikeId = "";
+    private String lastHeroBikeName = "\0";
+    private String lastHeroPhotoPath = "\0";
     private View statusDot;
     private LinearProgressIndicator progressFuel, progressService, progressRpm;
     private MaterialCardView cardPermissions;
@@ -59,6 +68,8 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
 
         tvStatus = view.findViewById(R.id.tvStatus);
         tvDeviceName = view.findViewById(R.id.tvDeviceName);
+        imgHero = view.findViewById(R.id.imgHero);
+        tvHeroBike = view.findViewById(R.id.tvHeroBike);
         tvBattery = view.findViewById(R.id.tvBattery);
         statusDot = view.findViewById(R.id.statusDot);
         tvSpeed = view.findViewById(R.id.tvSpeed);
@@ -120,6 +131,35 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
         updateUi();
     }
 
+    /**
+     * Applies the rider's bike name and photo to the hero card. Change-gated
+     * so bitmap work happens only when the bike or photo actually changes.
+     */
+    private void refreshBikeHero() {
+        if (imgHero == null || tvHeroBike == null || settings == null) return;
+        String bikeId = settings.getBikeId();
+        String bikeName = settings.getBikeName();
+        if (!bikeId.equals(lastHeroBikeId)
+                || !bikeName.equals(lastHeroBikeName)) {
+            lastHeroBikeId = bikeId;
+            lastHeroBikeName = bikeName;
+            tvHeroBike.setText(bikeName.isEmpty()
+                    ? BikeProfile.findByIdOrFallback(bikeId).heroName
+                    : bikeName);
+        }
+        String photoPath = settings.getBikePhotoPath();
+        if (!photoPath.equals(lastHeroPhotoPath)) {
+            lastHeroPhotoPath = photoPath;
+            Bitmap bmp = BikePhoto.decodeSampled(
+                    photoPath, BikePhoto.HERO_LONG_EDGE_PX);
+            if (bmp != null) {
+                imgHero.setImageBitmap(bmp);
+            } else {
+                imgHero.setImageResource(R.drawable.img_bike_silhouette);
+            }
+        }
+    }
+
     @Override
     public void onPermissionsChanged() {
         updateUi();
@@ -127,6 +167,8 @@ public class DashboardFragment extends BaseFragment implements MainActivity.Perm
 
     private void updateUi() {
         if (!isAdded() || getView() == null) return;
+
+        refreshBikeHero();
 
         cardPermissions.setVisibility(host != null && host.hasCorePermissions()
                 ? View.GONE : View.VISIBLE);

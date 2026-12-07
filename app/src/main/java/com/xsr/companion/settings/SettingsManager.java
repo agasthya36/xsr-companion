@@ -32,6 +32,9 @@ public class SettingsManager {
     public static final String KEY_BACKGROUND_MS = "background_ms";
     public static final String KEY_KEEP_LOGS = "keep_logs";
     public static final String KEY_FIRST_RUN = "first_run_done";
+    public static final String KEY_BIKE_ID = "bike_id";               // BikeProfile id
+    public static final String KEY_BIKE_NAME = "bike_name";           // free-typed label override
+    public static final String KEY_BIKE_PHOTO = "bike_photo_path";    // app-private file path
     public static final String KEY_BASELINED = "maintenance_baselined";
     public static final String KEY_MAINTENANCE_INTERVAL_PREFIX = "interval_";
     public static final String KEY_SETTINGS_UPDATED_AT = "settings_updated_at";
@@ -208,6 +211,40 @@ public class SettingsManager {
         return prefs.getBoolean(KEY_FIRST_RUN, false);
     }
 
+    /** Selected bike profile id; falls back to the generic entry. */
+    public String getBikeId() {
+        return prefs.getString(KEY_BIKE_ID,
+                com.xsr.companion.bike.BikeProfile.FALLBACK_ID);
+    }
+
+    public void setBikeId(String id) {
+        if (id == null || id.trim().isEmpty()) return;
+        editWithTimestamp().putString(KEY_BIKE_ID, id.trim()).apply();
+    }
+
+    /**
+     * Rider's own label for the bike (free text from setup). Empty means
+     * "use the matched profile's name".
+     */
+    public String getBikeName() {
+        String name = prefs.getString(KEY_BIKE_NAME, "");
+        return name != null ? name : "";
+    }
+
+    public void setBikeName(String name) {
+        editWithTimestamp().putString(KEY_BIKE_NAME, name != null ? name.trim() : "").apply();
+    }
+
+    /** Absolute path of the rider's bike photo, or "" when unset. */
+    public String getBikePhotoPath() {
+        String path = prefs.getString(KEY_BIKE_PHOTO, "");
+        return path != null ? path : "";
+    }
+
+    public void setBikePhotoPath(String path) {
+        editWithTimestamp().putString(KEY_BIKE_PHOTO, path != null ? path : "").apply();
+    }
+
     public void setFirstRunDone() {
         prefs.edit().putBoolean(KEY_FIRST_RUN, true).apply();
     }
@@ -246,6 +283,9 @@ public class SettingsManager {
             obj.put(KEY_FOREGROUND_MS, prefs.getLong(KEY_FOREGROUND_MS, 2000L));
             obj.put(KEY_BACKGROUND_MS, prefs.getLong(KEY_BACKGROUND_MS, 5000L));
             obj.put(KEY_KEEP_LOGS, prefs.getBoolean(KEY_KEEP_LOGS, false));
+            obj.put(KEY_BIKE_ID, prefs.getString(KEY_BIKE_ID,
+                    com.xsr.companion.bike.BikeProfile.FALLBACK_ID));
+            obj.put(KEY_BIKE_NAME, prefs.getString(KEY_BIKE_NAME, ""));
         } catch (JSONException ignored) {}
         return obj;
     }
@@ -268,6 +308,9 @@ public class SettingsManager {
         if (data.has(KEY_FOREGROUND_MS)) editor.putLong(KEY_FOREGROUND_MS, data.optLong(KEY_FOREGROUND_MS, 2000L));
         if (data.has(KEY_BACKGROUND_MS)) editor.putLong(KEY_BACKGROUND_MS, data.optLong(KEY_BACKGROUND_MS, 5000L));
         if (data.has(KEY_KEEP_LOGS)) editor.putBoolean(KEY_KEEP_LOGS, data.optBoolean(KEY_KEEP_LOGS, false));
+        if (data.has(KEY_BIKE_ID)) editor.putString(KEY_BIKE_ID, data.optString(KEY_BIKE_ID,
+                com.xsr.companion.bike.BikeProfile.FALLBACK_ID));
+        if (data.has(KEY_BIKE_NAME)) editor.putString(KEY_BIKE_NAME, data.optString(KEY_BIKE_NAME, ""));
         editor.putLong(KEY_SETTINGS_UPDATED_AT, remoteUpdatedAt);
         editor.apply();
     }
