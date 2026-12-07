@@ -26,8 +26,8 @@ android {
         applicationId 'com.xsr.companion'
         minSdk 37
         targetSdk 37
-        versionCode 8
-        versionName '2.7'
+        versionCode 9
+        versionName '2.8'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
         buildConfigField "String", "SUPABASE_URL", "\"${supabaseUrl}\""
