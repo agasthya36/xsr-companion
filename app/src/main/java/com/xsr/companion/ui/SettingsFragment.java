@@ -283,6 +283,26 @@ public class SettingsFragment extends BaseFragment {
     private void bindDataActions(View view) {
         view.findViewById(R.id.btnExportData).setOnClickListener(v -> exportEverything());
 
+        // Debug builds only: seed demo rides for UI testing. The button is
+        // gone in release builds and the seeder is never referenced there.
+        View seedDemo = view.findViewById(R.id.btnSeedDemo);
+        if (com.xsr.companion.BuildConfig.DEBUG) {
+            seedDemo.setVisibility(View.VISIBLE);
+            seedDemo.setOnClickListener(v -> {
+                Toast.makeText(requireContext(), "Seeding demo rides…",
+                        Toast.LENGTH_SHORT).show();
+                io.execute(() -> {
+                    int count = com.xsr.companion.util.DebugSeedData
+                            .seedDemoRides(requireContext(), 8);
+                    if (!isAdded()) return;
+                    requireActivity().runOnUiThread(() -> Toast.makeText(
+                            requireContext(),
+                            getString(R.string.seeded_demo_n, count),
+                            Toast.LENGTH_LONG).show());
+                });
+            });
+        }
+
         view.findViewById(R.id.btnClearRides).setOnClickListener(v ->
                 new MaterialAlertDialogBuilder(requireContext())
                         .setTitle("Delete all rides?")

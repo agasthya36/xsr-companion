@@ -851,6 +851,15 @@
                     android:layout_marginTop="8dp"
                     android:text="Clear DTC history"
                     android:textColor="@color/accent_red" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSeedDemo"
+                    style="@style/Widget.Xsr.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/demo_seed"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

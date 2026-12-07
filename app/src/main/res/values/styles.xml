@@ -15,7 +15,12 @@
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurfaceVariant">@color/surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
         <item name="colorOutline">@color/outline_color</item>
+        <item name="colorOutlineVariant">@color/outline_variant</item>
         <item name="colorError">@color/accent_red</item>
 
         <item name="android:statusBarColor">@android:color/transparent</item>
@@ -32,8 +37,8 @@
     </style>
 
     <style name="ThemeOverlay.Xsr.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurface">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Xsr.Dialog</item>
     </style>
@@ -43,20 +48,20 @@
         <item name="cornerSize">24dp</item>
     </style>
 
-    <!-- Cards -->
+    <!-- Cards: tonal fill one step above the background, hairline stroke -->
     <style name="Widget.Xsr.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardBackgroundColor">@color/surface_container</item>
         <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/outline_color</item>
+        <item name="strokeColor">@color/outline_variant</item>
         <item name="strokeWidth">1dp</item>
         <item name="contentPadding">0dp</item>
         <item name="rippleColor">@color/ripple</item>
     </style>
 
-    <!-- Buttons -->
+    <!-- Buttons: pill-shaped filled buttons per M3 baseline -->
     <style name="Widget.Xsr.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">16dp</item>
+        <item name="cornerRadius">24dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textSize">14sp</item>
@@ -88,9 +93,9 @@
         <item name="hintTextColor">@color/text_secondary</item>
     </style>
 
-    <!-- Bottom navigation -->
+    <!-- Bottom navigation: container tone, distinct from both bg and cards -->
     <style name="Widget.Xsr.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:background">@color/surface</item>
+        <item name="android:background">@color/surface_container_low</item>
         <item name="elevation">0dp</item>
         <item name="itemIconTint">@color/nav_item_tint</item>
         <item name="itemTextColor">@color/nav_item_tint</item>
@@ -124,7 +129,7 @@
 
     <style name="TextAppearance.Xsr.ScreenSubtitle" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:lineSpacingExtra">2dp</item>
     </style>
 
@@ -162,6 +167,6 @@
     <style name="Widget.Xsr.Divider" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">@color/outline_color</item>
+        <item name="android:background">@color/outline_variant</item>
     </style>
 </resources>

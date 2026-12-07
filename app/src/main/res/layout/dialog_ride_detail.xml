@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.Xsr.Card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/detailToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/ride_details_title"
+        app:titleTextColor="@color/text_primary" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -16,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/card_pad">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvDetailDate"
@@ -24,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:text="Ride"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -35,80 +41,114 @@
                 android:text="--"
                 android:textAppearance="@style/TextAppearance.Xsr.Caption" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnViewRoute"
-                style="@style/Widget.Xsr.Button"
+            <!-- Route preview: tap opens the full map -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/routePreviewCard"
+                style="@style/Widget.Xsr.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="190dp"
                 android:layout_marginTop="14dp"
-                android:text="@string/action_view_route"
-                app:icon="@drawable/ic_route"
-                app:iconSize="18dp" />
+                app:cardCornerRadius="18dp">
 
-            <TextView
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <com.xsr.companion.ui.RoutePreviewView
+                        android:id="@+id/routePreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <TextView
+                        android:id="@+id/tvFullMapBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="10dp"
+                        android:background="@drawable/bg_pill"
+                        android:backgroundTint="@color/primary_dim"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:text="@string/full_map"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Hero metrics -->
+            <LinearLayout
+                android:id="@+id/heroContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="SPEED PROFILE"
-                android:textAppearance="@style/TextAppearance.Xsr.Label" />
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
 
-            <com.xsr.companion.ui.RideChartView
-                android:id="@+id/chartSpeed"
-                android:layout_width="match_parent"
-                android:layout_height="150dp"
-                android:layout_marginTop="8dp" />
-
-            <TextView
+            <!-- Telemetry chart -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Xsr.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="RIDE STATS"
-                android:textAppearance="@style/TextAppearance.Xsr.Label" />
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface_container_low"
+                app:cardCornerRadius="16dp">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/telemetry_title"
+                            android:textAppearance="@style/TextAppearance.Xsr.SectionLabel" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/chartModeGroup"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnChartSpeed"
+                                style="@style/Widget.Xsr.Button.Toggle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/chart_speed" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnChartRpm"
+                                style="@style/Widget.Xsr.Button.Toggle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/chart_rpm" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                    </LinearLayout>
+
+                    <com.xsr.companion.ui.RideChartView
+                        android:id="@+id/chartSpeed"
+                        android:layout_width="match_parent"
+                        android:layout_height="170dp"
+                        android:layout_marginTop="6dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Grouped telemetry cards -->
             <LinearLayout
                 android:id="@+id/statsContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:orientation="vertical" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnShareRide"
-                    style="@style/Widget.Xsr.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1.4"
-                    android:text="Share GPX"
-                    app:icon="@drawable/ic_share"
-                    app:iconSize="16dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDeleteRide"
-                    style="@style/Widget.Xsr.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/action_delete"
-                    android:textColor="@color/accent_red"
-                    app:iconTint="@color/accent_red" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCloseRide"
-                    style="@style/Widget.Xsr.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/action_close" />
-            </LinearLayout>
         </LinearLayout>
     </ScrollView>
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

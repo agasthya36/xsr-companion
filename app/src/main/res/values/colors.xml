@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Core surfaces (dark, Material 3) -->
+    <!-- Core surfaces (dark, Material 3 tonal ladder) -->
     <color name="bg_dark">#07090D</color>
     <color name="surface">#10151E</color>
     <color name="surface_variant">#161D29</color>
     <color name="surface_high">#1E2837</color>
+    <!-- Stepped containers: bg < low < container < high < highest -->
+    <color name="surface_container_low">#0B0F16</color>
+    <color name="surface_container">#141B28</color>
+    <color name="surface_container_high">#1A2333</color>
+    <color name="surface_container_highest">#212C40</color>
     <color name="outline">#26303F</color>
     <color name="outline_color">#26303F</color>
+    <color name="outline_variant">#1C2534</color>
 
     <!-- Brand / accent -->
     <color name="primary">#4D8DFF</color>
