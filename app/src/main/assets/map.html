@@ -163,11 +163,22 @@
                 }
             });
 
-            var firstSymbol = null;
+            // Route layers must sit ABOVE every road/rail line layer but
+            // below labels. (The dark style draws all highway/railway lines
+            // after its first symbol layer, so anchoring on the first symbol
+            // buries the route under the road fill.)
+            var anchor = null;
             var layers = (map.getStyle() && map.getStyle().layers) || [];
+            var lastRoad = -1;
             for (var i = 0; i < layers.length; i++) {
-                if (layers[i].type === 'symbol') {
-                    firstSymbol = layers[i].id;
+                if (layers[i].type === 'line'
+                        && /highway|railway|road|aeroway/.test(layers[i].id)) {
+                    lastRoad = i;
+                }
+            }
+            for (var j = lastRoad + 1; j < layers.length; j++) {
+                if (layers[j].type === 'symbol') {
+                    anchor = layers[j].id;
                     break;
                 }
             }

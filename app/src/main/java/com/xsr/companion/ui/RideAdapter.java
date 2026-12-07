@@ -72,6 +72,11 @@ public class RideAdapter extends RecyclerView.Adapter<RideAdapter.RideViewHolder
     public void toggleSelection(long rideId) {
         if (!selectionMode) return;
         if (!selectedIds.add(rideId)) selectedIds.remove(rideId);
+        if (selectedIds.isEmpty()) {
+            // Last one deselected: leave selection mode entirely.
+            setSelectionMode(false);
+            return;
+        }
         notifyDataSetChanged();
         notifySelectionChanged();
     }

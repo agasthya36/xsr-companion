@@ -79,10 +79,11 @@ public class RidesFragment extends BaseFragment {
 
             @Override
             public void onSelectionChanged(int count) {
+                // No auto-exit here: deselecting the last ride exits via
+                // toggleSelection, and exiting on every zero-count would kill
+                // selection mode the moment it opens (long-press pre-selects
+                // before this callback fires).
                 updateMergeBar();
-                if (count == 0 && adapter.isSelectionMode()) {
-                    adapter.setSelectionMode(false);
-                }
             }
         });
         recycler.setAdapter(adapter);
