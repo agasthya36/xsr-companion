@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import com.xsr.companion.diagnostics.DtcManager;
+import com.xsr.companion.util.AppLogManager;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -444,6 +445,9 @@ public class RideDatabaseHelper extends SQLiteOpenHelper {
 
         List<RidePoint> points = getPointsForRide(rideId);
         if (points.isEmpty()) {
+            // No samples at all (e.g. killed before the first tick): nothing to save.
+            AppLogManager.getInstance().log("RideDb",
+                    "Dropping ride %d: zero recorded points", rideId);
             deleteRide(rideId);
             return false;
         }
@@ -493,8 +497,12 @@ public class RideDatabaseHelper extends SQLiteOpenHelper {
         int durationSec = (int) Math.max(1, (endTime - startTime) / 1000);
         if (movingSec <= 0) movingSec = durationSec;
 
-        // 50 m / 5 km/h noise filter, as documented.
-        if (distanceKm < 0.05 && maxSpeed < 5) {
+        // Sub-100 m false starts (ignition blips, parking shuffles, stub
+        // fragments) are discarded so they don't bloat history. The drop is
+        // logged; anything longer is always kept, with or without GPS.
+        if (distanceKm < 0.1) {
+            AppLogManager.getInstance().log("RideDb",
+                    "Dropping ride %d: only %.0f m", rideId, distanceKm * 1000);
             deleteRide(rideId);
             return false;
         }
@@ -524,6 +532,163 @@ public class RideDatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_DIRTY, 1);
         db.update(TABLE_RIDES, cv, COL_ID + "=?", new String[]{String.valueOf(rideId)});
         return true;
+    }
+
+    /**
+     * Pure, Android-free merge math so it can be unit-tested on the JVM.
+     * Durations and distances add up (disconnect gaps are excluded);
+     * extremes take the max; averages are moving-time weighted.
+     */
+    public static final class MergedRide {
+        public long startTime;
+        public long endTime;
+        public int durationSec;
+        public int movingSec;
+        public double distanceKm;
+        public int topSpeedKmh;
+        public double avgSpeedKmh;
+        public int maxRpm;
+        public int avgRpm;
+        public int maxCoolant;
+        public double startOdoKm;
+        public double endOdoKm;
+        public double fuelUsedL;
+        public double avgMileageKmL;
+        public String notes;
+
+        public static MergedRide compute(List<RideSummary> ordered) {
+            MergedRide m = new MergedRide();
+            if (ordered == null || ordered.isEmpty()) return m;
+            List<RideSummary> sorted = new ArrayList<>(ordered);
+            java.util.Collections.sort(sorted, (a, b) -> Long.compare(a.startTime, b.startTime));
+            RideSummary first = sorted.get(0);
+            RideSummary last = sorted.get(sorted.size() - 1);
+            m.startTime = first.startTime;
+            m.endTime = last.endTime;
+            m.startOdoKm = first.startOdoKm;
+            m.endOdoKm = last.endOdoKm > 0 ? last.endOdoKm : last.startOdoKm + last.distanceKm;
+            StringBuilder notes = new StringBuilder();
+            long weightedRpm = 0;
+            long weightTotal = 0;
+            for (RideSummary r : sorted) {
+                m.durationSec += Math.max(0, r.durationSec);
+                m.movingSec += Math.max(0, r.movingSec);
+                m.distanceKm += Math.max(0.0, r.distanceKm);
+                if (r.topSpeedKmh > m.topSpeedKmh) m.topSpeedKmh = r.topSpeedKmh;
+                if (r.maxRpm > m.maxRpm) m.maxRpm = r.maxRpm;
+                if (r.maxCoolant > m.maxCoolant) m.maxCoolant = r.maxCoolant;
+                m.fuelUsedL += Math.max(0.0, r.fuelUsedL);
+                int w = Math.max(0, r.movingSec > 0 ? r.movingSec : r.durationSec);
+                weightedRpm += (long) r.avgRpm * w;
+                weightTotal += w;
+                if (r.notes != null && !r.notes.trim().isEmpty()) {
+                    String n = r.notes.trim();
+                    if (notes.indexOf(n) < 0) {
+                        if (notes.length() > 0) notes.append(" / ");
+                        notes.append(n);
+                    }
+                }
+            }
+            m.avgSpeedKmh = m.movingSec > 0 ? m.distanceKm / (m.movingSec / 3600.0) : 0.0;
+            m.avgRpm = weightTotal > 0 ? (int) (weightedRpm / weightTotal) : 0;
+            m.avgMileageKmL = m.fuelUsedL > 0.01 ? m.distanceKm / m.fuelUsedL : 0.0;
+            m.notes = notes.length() > 0 ? notes.toString() : null;
+            return m;
+        }
+    }
+
+    /**
+     * Merges several rides into one (the earliest becomes the survivor).
+     * Points are reassigned in time order and the GPX is re-exported, so the
+     * merged ride keeps the full route. Merged-away rides become sync
+     * tombstones, so they disappear on every synced device too.
+     *
+     * @return the surviving ride id, or -1 when fewer than two valid rides
+     *         were given.
+     */
+    public synchronized long mergeRides(List<Long> rideIds) {
+        if (rideIds == null) return -1;
+        List<RideSummary> summaries = new ArrayList<>();
+        for (Long id : rideIds) {
+            if (id == null) continue;
+            RideSummary s = getRide(id);
+            if (s != null) summaries.add(s);
+        }
+        // Deduplicate by id (RideSummary has no equals; compare manually).
+        List<RideSummary> unique = new ArrayList<>();
+        for (RideSummary s : summaries) {
+            boolean seen = false;
+            for (RideSummary u : unique) {
+                if (u.id == s.id) { seen = true; break; }
+            }
+            if (!seen) unique.add(s);
+        }
+        if (unique.size() < 2) return -1;
+        java.util.Collections.sort(unique, (a, b) -> Long.compare(a.startTime, b.startTime));
+
+        RideSummary survivor = unique.get(0);
+        MergedRide m = MergedRide.compute(unique);
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ContentValues move = new ContentValues();
+            move.put(COL_RIDE_ID, survivor.id);
+            for (int i = 1; i < unique.size(); i++) {
+                db.update(TABLE_POINTS, move, COL_RIDE_ID + "=?",
+                        new String[]{String.valueOf(unique.get(i).id)});
+            }
+            List<RidePoint> points = getPointsForRide(survivor.id);
+            String gpxPath = exportGpxFileInternal(survivor.id, m.startTime, points);
+
+            ContentValues cv = new ContentValues();
+            cv.put(COL_START_TIME, m.startTime);
+            cv.put(COL_END_TIME, m.endTime);
+            cv.put(COL_DURATION_SEC, m.durationSec);
+            cv.put(COL_MOVING_SEC, m.movingSec);
+            cv.put(COL_DISTANCE_KM, m.distanceKm);
+            cv.put(COL_TOP_SPEED, m.topSpeedKmh);
+            cv.put(COL_AVG_SPEED, m.avgSpeedKmh);
+            cv.put(COL_MAX_RPM, m.maxRpm);
+            cv.put(COL_AVG_RPM, m.avgRpm);
+            cv.put(COL_MAX_COOLANT, m.maxCoolant);
+            cv.put(COL_START_ODO, m.startOdoKm);
+            cv.put(COL_END_ODO, m.endOdoKm);
+            cv.put(COL_FUEL_USED, m.fuelUsedL);
+            cv.put(COL_AVG_MILEAGE, m.avgMileageKmL);
+            cv.put(COL_GPX_PATH, gpxPath);
+            if (m.notes != null) cv.put(COL_NOTES, m.notes);
+            cv.put(COL_UPDATED_AT, System.currentTimeMillis());
+            cv.put(COL_DIRTY, 1);
+            db.update(TABLE_RIDES, cv, COL_ID + "=?",
+                    new String[]{String.valueOf(survivor.id)});
+
+            long now = System.currentTimeMillis();
+            for (int i = 1; i < unique.size(); i++) {
+                RideSummary gone = unique.get(i);
+                if (gone.gpxPath != null) {
+                    try {
+                        File f = new File(gone.gpxPath);
+                        if (f.exists()) f.delete();
+                    } catch (Exception ignored) {}
+                }
+                db.delete(TABLE_POINTS, COL_RIDE_ID + "=?",
+                        new String[]{String.valueOf(gone.id)});
+                ContentValues tomb = new ContentValues();
+                tomb.put(COL_DELETED, 1);
+                tomb.put(COL_DIRTY, 1);
+                tomb.put(COL_UPDATED_AT, now);
+                tomb.putNull(COL_GPX_PATH);
+                db.update(TABLE_RIDES, tomb, COL_ID + "=?",
+                        new String[]{String.valueOf(gone.id)});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        AppLogManager.getInstance().log("RideDb",
+                "Merged %d rides into %d (%.2f km)", unique.size(), survivor.id, m.distanceKm);
+        return survivor.id;
     }
 
     /** Finalizes rides left open by a process kill / crash. */

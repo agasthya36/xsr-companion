@@ -20,6 +20,7 @@ public class SettingsManager {
     public static final String KEY_AUTO_CONNECT = "auto_connect";
     public static final String KEY_BACKGROUND_CONNECT = "background_connect";
     public static final String KEY_GPS_SAVER = "gps_battery_saver";
+    public static final String KEY_RECORD_ROUTE = "record_route_gps";
     public static final String KEY_ALERT_OVERSPEED = "alert_overspeed";
     public static final String KEY_OVERSPEED_KMH = "overspeed_kmh";
     public static final String KEY_ALERT_COOLANT = "alert_coolant";
@@ -110,6 +111,19 @@ public class SettingsManager {
     /** Coarser GPS sampling (10 s / 25 m) for long rides. */
     public boolean isGpsBatterySaver() {
         return prefs.getBoolean(KEY_GPS_SAVER, false);
+    }
+
+    /**
+     * Whether a ride records a GPS route. When off, no location updates are
+     * requested at all: rides are saved from wheel-speed data only, with no
+     * route map. Distances, times and charts are unaffected.
+     */
+    public boolean isRecordRoute() {
+        return prefs.getBoolean(KEY_RECORD_ROUTE, true);
+    }
+
+    public void setRecordRoute(boolean enabled) {
+        editWithTimestamp().putBoolean(KEY_RECORD_ROUTE, enabled).apply();
     }
 
     public void setGpsBatterySaver(boolean enabled) {

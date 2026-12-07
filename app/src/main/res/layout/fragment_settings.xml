@@ -316,6 +316,40 @@
                     android:text="Detailed: 3 s / 8 m. Battery saver: 10 s / 25 m."
                     android:textAppearance="@style/TextAppearance.Xsr.Caption" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Record route"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Save the GPS route with each ride. Off saves battery; rides still record distance and charts."
+                            android:textAppearance="@style/TextAppearance.Xsr.Caption" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swRecordRoute"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/gpsModeGroup"
                     android:layout_width="match_parent"

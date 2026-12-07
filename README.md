@@ -30,7 +30,12 @@ GPS routes, track points, and GPX files remain strictly on your phone.
 ### Rides
 - Recording starts automatically when the bike moves.
 - Speed, RPM, throttle, coolant, and GPS are logged during the ride.
+- Rides are saved from wheel-speed data even without a GPS fix; route
+  recording can be switched off in Settings to save battery.
+- If the Bluetooth link drops, the ride is held open for 5 minutes and
+  resumes on reconnect instead of splitting into fragments.
 - Ride history with distance, duration, and top speed.
+- Long-press rides in the list to merge split trips into a single ride.
 - A speed chart for each ride.
 - A route map for rides that have GPS points.
 - GPX 1.1 export for one ride, plus CSV export for rides, fuel, and service history.

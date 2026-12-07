@@ -49,7 +49,7 @@ public class SettingsFragment extends BaseFragment {
     private FuelManager fuelManager;
     private SharedPreferences servicePrefs;
 
-    private MaterialSwitch swAutoConnect, swBackgroundConnect, swOverspeed, swCoolant, swLowFuel, swService, swCold;
+    private MaterialSwitch swAutoConnect, swBackgroundConnect, swRecordRoute, swOverspeed, swCoolant, swLowFuel, swService, swCold;
     private TextView tvPasskey, tvBackgroundLocation;
     private MaterialButtonToggleGroup gpsModeGroup;
     private MaterialButton btnToggleConnection, btnTankCapacity, btnReserve,
@@ -83,6 +83,7 @@ public class SettingsFragment extends BaseFragment {
 
         swAutoConnect = view.findViewById(R.id.swAutoConnect);
         swBackgroundConnect = view.findViewById(R.id.swBackgroundConnect);
+        swRecordRoute = view.findViewById(R.id.swRecordRoute);
         swOverspeed = view.findViewById(R.id.swOverspeed);
         swCoolant = view.findViewById(R.id.swCoolant);
         swLowFuel = view.findViewById(R.id.swLowFuel);
@@ -173,6 +174,15 @@ public class SettingsFragment extends BaseFragment {
     }
 
     private void bindRiding(View view) {
+        swRecordRoute.setChecked(settings.isRecordRoute());
+        swRecordRoute.setOnCheckedChangeListener((v, checked) -> {
+            settings.setRecordRoute(checked);
+            try {
+                requireContext().startService(new Intent(requireContext(), XsrBleService.class)
+                        .setAction(XsrBleService.ACTION_REFRESH_GPS));
+            } catch (Exception ignored) {
+            }
+        });
         gpsModeGroup.check(settings.isGpsBatterySaver() ? R.id.btnGpsSaver : R.id.btnGpsDetailed);
         gpsModeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;

@@ -221,6 +221,11 @@ public class XsrBleService extends Service {
     private static final float GPS_SAVER_DISTANCE_M = 25f;
 
     private volatile long currentRideId = -1;
+    // A dropped link does not end the ride immediately: the finalize is
+    // deferred so a quick reconnect resumes the same ride (see
+    // RIDE_FINISH_GRACE_MS). Null unless a grace period is pending.
+    private Runnable pendingFinishRunnable = null;
+    private static final long RIDE_FINISH_GRACE_MS = 5 * 60_000L;
     private long rideStartMs = 0L;
     private double rideStartOdo = 0.0;
     private volatile double rideDistanceKm = 0.0;
@@ -384,7 +389,14 @@ public class XsrBleService extends Service {
                 mainHandler.postDelayed(this::checkStopIfDisconnected, 200L);
             }
         } else if (ACTION_REFRESH_GPS.equals(action)) {
-            if (locationUpdatesActive) {
+            // Follows the route-recording toggle: off stops GPS even
+            // mid-ride (wheel data keeps recording); on restarts it.
+            if (!settings.isRecordRoute()) {
+                stopLocationUpdates();
+            } else if (currentRideId > 0) {
+                stopLocationUpdates();
+                startLocationUpdates();
+            } else if (locationUpdatesActive) {
                 stopLocationUpdates();
                 startLocationUpdates();
             }
@@ -477,6 +489,10 @@ public class XsrBleService extends Service {
         stopPeriodicSync();
         stopLocationUpdates();
         unregisterTelephony();
+        // Never strand an open ride: finalize it now instead of relying on
+        // next-launch recovery (which drops it when no point was recorded yet).
+        if (currentRideId > 0) finishRide();
+        else cancelPendingFinish();
         flushState();
         closeGatt();
         try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {}
@@ -1015,7 +1031,15 @@ public class XsrBleService extends Service {
                 isWriting.set(false);
                 rxCharacteristic = null;
                 stopPeriodicSync();
-                finishRide();
+                if (userDisconnect) {
+                    cancelPendingFinish();
+                    finishRide();
+                } else {
+                    // Unexpected drop: hold the ride open for a quick
+                    // reconnect instead of fragmenting it. A deliberate
+                    // disconnect (above) still finalizes immediately.
+                    scheduleGracefulFinish();
+                }
                 saveParkedLocation();
                 closeGatt();
 
@@ -1494,7 +1518,11 @@ public class XsrBleService extends Service {
             startRideTracking();
         }
 
-        if (currentRideId > 0) {
+        // Only accumulate while the link is live. During a disconnect grace
+        // period the ride stays open but the last snapshot must not keep
+        // adding phantom moving seconds or points.
+        boolean linkLive = isConnected && lastPacketMs > 0 && now - lastPacketMs < 10_000L;
+        if (currentRideId > 0 && linkLive) {
             if (speed > 1) {
                 rideMovingSec += (int) Math.max(1, intervalMs / 1000);
                 stationarySinceMs = 0L;
@@ -1629,6 +1657,45 @@ public class XsrBleService extends Service {
         rescheduleProcessor();
         sendClockAndBatterySync();
         lastClockSyncMs = System.currentTimeMillis();
+
+        if (currentRideId > 0) {
+            // Reconnected inside the grace period: same ride continues.
+            cancelPendingFinish();
+            AppLogManager.getInstance().log(TAG,
+                    "Ride %d resumed after reconnect", currentRideId);
+            if (settings.isRecordRoute()) startLocationUpdates();
+        }
+    }
+
+    /**
+     * Holds an interrupted ride open for {@link #RIDE_FINISH_GRACE_MS} so a
+     * quick reconnect resumes it instead of fragmenting the trip. GPS is
+     * stopped meanwhile (no speed data can arrive); it restarts on resume.
+     */
+    private void scheduleGracefulFinish() {
+        cancelPendingFinish();
+        if (currentRideId <= 0) return;
+        stopLocationUpdates();
+        AppLogManager.getInstance().log(TAG,
+                "Link lost; holding ride %d open for %d min in case it reconnects",
+                currentRideId, RIDE_FINISH_GRACE_MS / 60_000L);
+        broadcastStatus("Connection lost. Holding your ride…");
+        pendingFinishRunnable = () -> {
+            pendingFinishRunnable = null;
+            if (currentRideId > 0) {
+                AppLogManager.getInstance().log(TAG,
+                        "Reconnect grace expired; finalizing ride %d", currentRideId);
+                finishRide();
+            }
+        };
+        mainHandler.postDelayed(pendingFinishRunnable, RIDE_FINISH_GRACE_MS);
+    }
+
+    private void cancelPendingFinish() {
+        if (pendingFinishRunnable != null) {
+            mainHandler.removeCallbacks(pendingFinishRunnable);
+            pendingFinishRunnable = null;
+        }
     }
 
     private void startRideTracking() {
@@ -1647,10 +1714,11 @@ public class XsrBleService extends Service {
         sRideDistanceKm = 0.0;
         sRideFuelL = 0.0;
         AppLogManager.getInstance().log(TAG, "Ride started (odo=%.1f km)", rideStartOdo);
-        startLocationUpdates();
+        if (settings.isRecordRoute()) startLocationUpdates();
     }
 
     private void finishRide() {
+        cancelPendingFinish();
         if (currentRideId <= 0) {
             stopLocationUpdates();
             return;
@@ -1758,6 +1826,9 @@ public class XsrBleService extends Service {
 
     private void startLocationUpdates() {
         if (locationUpdatesActive || locationManager == null) return;
+        // Route recording is optional: with it off, rides are saved from
+        // wheel-speed data and no location updates are ever requested.
+        if (settings == null || !settings.isRecordRoute()) return;
         if (!hasLocationPermission()) return;
         try {
             boolean gps = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
@@ -1974,6 +2045,9 @@ public class XsrBleService extends Service {
             // cycle starts a ride without opening the app.
             return;
         }
+        // A pending reconnect grace owns the service until it fires: stopping
+        // here would finalize the held ride immediately via onDestroy.
+        if (pendingFinishRunnable != null) return;
         if (!isConnected && !sessionActive && !isScanning && boundClients.get() <= 0) {
             AppLogManager.getInstance().log(TAG, "Battery saver: stopping idle service");
             stopForeground(STOP_FOREGROUND_REMOVE);

@@ -32,6 +32,8 @@ public class RidesFragment extends BaseFragment {
     private RideAdapter adapter;
     private RecyclerView recycler;
     private View tvEmpty;
+    private View mergeBar;
+    private MaterialButton btnMerge;
     private TextView tvTotalDistance, tvRideCount, tvTopSpeed, tvTotalTime, tvAvgMileage;
 
     private long lastLoadMs = 0L;
@@ -59,10 +61,39 @@ public class RidesFragment extends BaseFragment {
 
         recycler = view.findViewById(R.id.recyclerRides);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new RideAdapter(settings, ride ->
+        adapter = new RideAdapter(settings, new RideAdapter.Listener() {
+            @Override
+            public void onRideClick(RideDatabaseHelper.RideSummary ride) {
                 RideDetailDialogFragment.newInstance(ride.id)
-                        .show(getParentFragmentManager(), "ride_detail"));
+                        .show(getParentFragmentManager(), "ride_detail");
+            }
+
+            @Override
+            public void onRideLongClick(RideDatabaseHelper.RideSummary ride) {
+                // Long-press enters merge selection: the pressed ride is
+                // pre-selected so two taps merge a split pair.
+                adapter.setSelectionMode(true);
+                adapter.toggleSelection(ride.id);
+                updateMergeBar();
+            }
+
+            @Override
+            public void onSelectionChanged(int count) {
+                updateMergeBar();
+                if (count == 0 && adapter.isSelectionMode()) {
+                    adapter.setSelectionMode(false);
+                }
+            }
+        });
         recycler.setAdapter(adapter);
+
+        mergeBar = view.findViewById(R.id.mergeBar);
+        btnMerge = view.findViewById(R.id.btnMerge);
+        btnMerge.setOnClickListener(v -> mergeSelected());
+        view.findViewById(R.id.btnCancelMerge).setOnClickListener(v -> {
+            adapter.setSelectionMode(false);
+            updateMergeBar();
+        });
 
         view.findViewById(R.id.btnExportAll).setOnClickListener(v -> exportEverything());
 
@@ -102,6 +133,44 @@ public class RidesFragment extends BaseFragment {
                 ? stats.totalMovingSec : stats.totalDurationSec));
         tvAvgMileage.setText(stats.overallAvgMileageKmL > 0.5
                 ? Units.mileage(settings, stats.overallAvgMileageKmL) : "--");
+    }
+
+    private void updateMergeBar() {
+        if (!isAdded()) return;
+        boolean selecting = adapter != null && adapter.isSelectionMode();
+        mergeBar.setVisibility(selecting ? View.VISIBLE : View.GONE);
+        if (selecting) {
+            int n = adapter.getSelectedIds().size();
+            btnMerge.setText(getString(R.string.merge_rides_n, n));
+            btnMerge.setEnabled(n >= 2);
+        }
+    }
+
+    private void mergeSelected() {
+        List<Long> ids = adapter.getSelectedIds();
+        if (ids.size() < 2) {
+            Toast.makeText(requireContext(),
+                    getString(R.string.merge_need_two), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(requireContext(),
+                getString(R.string.merging_rides), Toast.LENGTH_SHORT).show();
+        io.execute(() -> {
+            long survivor = db.mergeRides(ids);
+            if (!isAdded()) return;
+            requireActivity().runOnUiThread(() -> {
+                if (survivor > 0) {
+                    Toast.makeText(requireContext(), getString(
+                            R.string.merged_rides_n, ids.size()), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(requireContext(),
+                            getString(R.string.merge_failed), Toast.LENGTH_LONG).show();
+                }
+                adapter.setSelectionMode(false);
+                updateMergeBar();
+                refresh();
+            });
+        });
     }
 
     private void exportEverything() {
