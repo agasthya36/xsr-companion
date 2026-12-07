@@ -191,7 +191,7 @@
                 source: 'xsr-route',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
                 paint: { 'line-color': '#FFFFFF', 'line-width': 11, 'line-opacity': 0.9 }
-            }, firstSymbol);
+            }, anchor);
 
             map.addLayer({
                 id: 'xsr-route-line',
@@ -199,7 +199,7 @@
                 source: 'xsr-route',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
                 paint: { 'line-color': '#4D8DFF', 'line-width': 6, 'line-opacity': 1.0 }
-            }, firstSymbol);
+            }, anchor);
 
             markers.push(pin(latlngs[0], 'start', 'S', startLabel));
             markers.push(pin(latlngs[latlngs.length - 1], 'finish', 'F', finishLabel));
