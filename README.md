@@ -64,6 +64,17 @@ GPS routes, track points, and GPX files remain strictly on your phone.
 - Optional background connection.
 - CCU passkey and alert thresholds.
 
+### Manual pairing
+If the app asks for a CCU passkey, open **Settings → CCU passkey**, enter the
+6-character passkey or paste the 24-character CCU QR payload, and save. The app
+will retry authentication if the Bluetooth connection is still active. This
+field accepts QR payload text, not an image or scan.
+
+For compatibility, a full VIN can also be entered: the app tries its last six
+characters as a passkey, but this method is unverified. If the field is empty,
+the app tries the last six characters of the CCU ID; it does not automatically
+learn a passkey from the bike.
+
 ## Privacy & Data Handling
 
 The app works entirely offline without an account.

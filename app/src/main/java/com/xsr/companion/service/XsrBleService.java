@@ -235,10 +235,6 @@ public class XsrBleService extends Service {
     private long lastPointRecordMs = 0L;
 
     private long lastPacketMs = 0L;
-    // Temporary diagnostics: capture raw 0x56 CAN frames (max 1/sec) so the
-    // real on-wire CAN id and payload layout can be identified. Remove once
-    // the fuel-injection record is decoded from the SDK mapping.
-    private long lastRawCanLogMs = 0L;
     private long lastProcessMs = 0L;
     private long lastPersistMs = 0L;
     private long lastClockSyncMs = 0L;
@@ -1184,7 +1180,7 @@ public class XsrBleService extends Service {
 
         mainHandler.postDelayed(() -> {
             if (isConnected && !handshakeComplete && !sessionActive) {
-                broadcastStatus("CCU PIN required. Tap the bike name to enter it.");
+                broadcastStatus("CCU passkey needed. Open Settings → CCU passkey to enter it.");
             }
         }, 5000);
     }
@@ -1244,7 +1240,7 @@ public class XsrBleService extends Service {
     private void trySendNextAuth() {
         if (bluetoothGatt == null || !isConnected || handshakeComplete) return;
         if (authCandidateIndex >= authCandidates.size()) {
-            broadcastStatus("CCU PIN required. Tap the bike name to enter it.");
+            broadcastStatus("CCU passkey needed. Open Settings → CCU passkey to enter it.");
             return;
         }
         AuthCandidate candidate = authCandidates.get(authCandidateIndex++);
@@ -1258,15 +1254,6 @@ public class XsrBleService extends Service {
     // ---------------------------------------------------------------------
     // Incoming telemetry + processing loop
     // ---------------------------------------------------------------------
-
-    private static String toHex(byte[] data) {
-        StringBuilder sb = new StringBuilder(data.length * 2);
-        for (byte b : data) {
-            sb.append(Character.forDigit((b >> 4) & 0xF, 16));
-            sb.append(Character.forDigit(b & 0xF, 16));
-        }
-        return sb.toString();
-    }
 
     private void handleIncoming(byte[] data) {
         if (data == null || data.length == 0) return;
@@ -1288,7 +1275,7 @@ public class XsrBleService extends Service {
             } else {
                 AppLogManager.getInstance().log(TAG,
                         "CCU rejected all auth candidates; a PIN/VIN is required");
-                broadcastStatus("CCU PIN required. Tap the bike name to enter it.");
+                broadcastStatus("CCU passkey needed. Open Settings → CCU passkey to enter it.");
             }
             return;
         }
@@ -1299,13 +1286,6 @@ public class XsrBleService extends Service {
         if (now - lastPacketMs < 180) return;
         long dtMs = lastPacketMs == 0 ? 0 : now - lastPacketMs;
         lastPacketMs = now;
-
-        // Temporary: log one raw 0x56 frame per second so the real CAN id and
-        // record layout can be recovered from a ride capture.
-        if (data[0] == YamahaProtocol.START_BYTE_56 && now - lastRawCanLogMs >= 1000L) {
-            lastRawCanLogMs = now;
-            AppLogManager.getInstance().log(TAG, "RAW56 len=%d %s", data.length, toHex(data));
-        }
 
         boolean updated;
         synchronized (pendingTelemetry) {

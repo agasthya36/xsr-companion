@@ -505,7 +505,7 @@ public class SettingsFragment extends BaseFragment {
 
         String passkey = servicePrefs.getString(XsrBleService.PREF_PASSKEY, "");
         tvPasskey.setText(passkey == null || passkey.trim().isEmpty()
-                ? "Not set — learned automatically on first pairing"
+                ? "Not set — enter a passkey if pairing needs one"
                 : "••••••••");
 
         if (tvBikeName != null && settings != null) {
@@ -519,7 +519,7 @@ public class SettingsFragment extends BaseFragment {
     private void editPasskey() {
         EditText input = new EditText(requireContext());
         input.setInputType(InputType.TYPE_CLASS_TEXT);
-        input.setHint("6-digit passkey, VIN, or CCU QR payload");
+        input.setHint("Passkey or 24-character QR payload");
         String current = servicePrefs.getString(XsrBleService.PREF_PASSKEY, "");
         input.setText(current);
         input.setSelectAllOnFocus(true);
@@ -528,9 +528,11 @@ public class SettingsFragment extends BaseFragment {
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("CCU passkey")
-                .setMessage("Enter the 6-character passkey from the CCU QR sticker, "
-                        + "the full chassis/VIN number, or the 24-character QR payload. "
-                        + "Leave empty to try the CCU ID automatically.")
+                .setMessage("Enter your 6-character CCU passkey or paste the 24-character "
+                        + "CCU QR payload (not a QR image). For compatibility, a VIN can "
+                        + "also be entered; its last 6 characters will be tried as a passkey, "
+                        + "but this is not verified. Leave empty to try the last 6 characters "
+                        + "of the CCU ID automatically.")
                 .setView(input)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_save, (d, w) -> {
